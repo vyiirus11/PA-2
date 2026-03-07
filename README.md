@@ -12,19 +12,19 @@
 
 Make sure you are using **Python 3.6 or higher**.
 
-From the base directory (`./Programming-Assignment-2/`), run:
+From the base directory (`./PA-2/`), run:
 
 ```bash
 python src/main.py <input_file>
 ```
 
-Keep in mind the location of the input file. For example:
+For example:
 
 ```bash
 python src/main.py data/example.in
 ```
 
-Expected output printed to the terminal:
+Expected printed output in the terminal:
 
 ```text
 FIFO : 45
@@ -81,7 +81,7 @@ OPTFF : <number_of_misses>
 
 ### Question 1: Empirical Comparison
 
-Results across three nontrivial input files (each with 50 or more requests):
+Results for the three nontrivial input files:
 
 | Input File | k   | m   | FIFO | LRU | OPTFF |
 |-----------|-----|-----|------|-----|-------|
@@ -89,17 +89,26 @@ Results across three nontrivial input files (each with 50 or more requests):
 | input2.in |  3   |   64  |  56    |   48  |     33  |
 | input3.in |   4  |   64  |  40    |   19  |     19  |
 
-Yes, OPTFF has the least number of misses in all cases because it is looking ahead to evict the item that is to be used the farthest in the future. In general, the number of misses for the FIFO algorithm is more than that of the LRU algorithm, since the latter uses the recency of use to its advantage. 
+</br>
+
+OPTFF has the fewest misses in all three input files because it knows the full request sequence and always evicts the item whose next request occurs farthest in the future.
+
+FIFO and LRU perform differently depending on the request pattern. In input1, FIFO performs slightly better than LRU, while in input2 LRU performs better than FIFO. This happens because LRU takes advantage of temporal locality by keeping recently used items in the cache, while FIFO only evicts items based on insertion order.
 
 
 ### Question 2: Bad Sequence for FIFO and LRU
-I have chosen k = 3 for the FIFO algorithm. There is a sequence for which OPTFF has fewer misses than FIFO, and the misses are strict.
 
-Sequence: 1, 2, 3, 1, 4, 2, 3, 1, 4
+I chose FIFO for k=3. Yes, there exists a request sequence where OPTFF has strictly fewer misses than FIFO.
 
-FIFO misses: 1, 2, 3, 4 (evicts 1), 2 (evicts 3), 3 (evicts 4), 1 (evicts 2) => 7 misses
+**Sequence:** 1 2 3 1 4 2 3 1 4
 
-OPTFF misses: 1, 2, 3, 4 (evicts 3, since 3 is at pos 7 next), 2 (evicts nothing, since 2 is recent),
+**FIFO misses: 6**  
+(Cache changes: miss1→; miss2→; miss3→; hit1; miss4 evict1→; hit2; hit3; miss1 evict2→; hit4.)
+
+**OPTFF misses: 4**  
+(OPT evicts item with farthest next use, evict3 first since next3 late; keeps hits better.)
+
+FIFO is a very simple caching strategy that follows the "first in, first out" policy. It does not care about the future and does not know what's coming next in the access sequence. In this problem, it kicks out item 1 just when it is needed again shortly after, and this causes extra misses later on when item 1 is requested again. OPTFF is a much, much better strategy since it is an optimal strategy and gets to know the entire access sequence in advance. It will always evict the item whose next access is farthest in the future, and this strategy works perfectly in this problem since the access sequence has repeating patterns.
 
 ### Question 3: Proof That OPTFF Is Optimal
 
